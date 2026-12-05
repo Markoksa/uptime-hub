@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="card stats">
+  <div class="stat"><b style="color:var(--ok)">{{ summary["up"] }}</b>up</div>
+  <div class="stat"><b style="color:var(--bad)">{{ summary["down"] }}</b>down</div>
+  <div class="stat"><b>{{ summary["unknown"] }}</b>waiting</div>
+</div>
+<div class="card">
+  <div class="row"><h1 style="margin:0;margin-right:auto">Monitors</h1><a class="btn" href="/monitors/new">Add monitor</a></div>
+  {% if rows %}
+  <table>
+    <tr><th>Name</th><th>Status</th><th>24 h uptime</th><th>Response</th><th>Last check</th></tr>
+    {% for r in rows %}{% set m = r.m %}
+    <tr>
+      <td><a href="/monitors/{{ m['id'] }}">{{ m["name"] }}</a><div class="muted">{{ m["url"] }}</div></td>
+      <td>{% if m["paused"] %}<span class="pill paused">paused</span>{% else %}<span class="pill {{ m['status'] }}">{{ m["status"] }}</span>{% endif %}{% if m["slow"] %} <span class="pill paused">slow</span>{% endif %}</td>
+      <td>{% if r.uptime is not none %}{{ "%.2f"|format(r.uptime) }}%{% else %}-{% endif %}</td>
+      <td>{% if r.latency is not none %}{{ "%.0f"|format(r.latency) }} ms{% else %}-{% endif %}</td>
+      <td>{{ m["last_checked"]|ago }}</td>
+    </tr>{% endfor %}
+  </table>
+  {% else %}<p class="muted">No monitors yet. Add your first one and the first check runs right away. Then add an alert channel so you get told when it fails.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Add monitor{% endblock %}
+{% block body %}
+<div class="card"><h1>Add monitor</h1>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="/monitors"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Name</label><input type="text" name="name" value="{{ form.get('name', '') }}" placeholder="Company website" required>
+<label>URL</label><input type="url" name="url" value="{{ form.get('url', '') }}" placeholder="https://example.com" required>
+<label>Check every (seconds, minimum {{ min_interval }})</label><input type="number" name="interval" value="{{ form.get('interval', 300) }}" min="{{ min_interval }}" max="86400">
+<label>Text that must appear on the page (optional)</label><input type="text" name="expect_text" value="{{ form.get('expect_text', '') }}">
+<label class="check"><input type="checkbox" name="watch_changes" value="1"> Tell me when the page content changes</label>
+<label>Change sensitivity: alert when at least this % of the text changes</label><input type="number" name="change_pct" step="0.5" min="0.5" max="100" value="{{ form.get('change_pct', 5) }}">
+<p class="muted">Dates, times, counters, tokens and scripts are ignored, so only real content changes count.</p>
+<label class="check"><input type="checkbox" name="public" value="1"> Show on my public status page</label>
+<p><button>Add monitor</button> <a class="btn ghost" href="/dashboard">Cancel</a></p></form></div>
+{% endblock %}

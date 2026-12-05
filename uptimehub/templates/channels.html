@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Alert channels{% endblock %}
+{% block body %}
+<div class="card"><h1>Alert channels</h1>
+{% if channels %}<table><tr><th>Name</th><th>Type</th><th>Target</th><th></th></tr>
+{% for c in channels %}<tr><td>{{ c["label"] }}</td><td>{{ c["kind"] }}</td><td class="muted">{% if c["kind"] == "discord" %}webhook ...{{ c["target"][-6:] }}{% else %}{{ c["target"] }}{% endif %}</td>
+<td class="row"><form method="post" action="/channels/{{ c['id'] }}/test"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Send test</button></form>
+<form method="post" action="/channels/{{ c['id'] }}/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Remove</button></form></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No channels yet. Without one, failures are only visible on the dashboard.</p>{% endif %}</div>
+<div class="card"><h2>Add a channel</h2>
+<form method="post" action="/channels"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Type</label><select name="kind">
+  <option value="discord">Discord webhook</option>
+  {% if telegram_on %}<option value="telegram">Telegram chat</option>{% endif %}
+  {% if email_on %}<option value="email">Email</option>{% endif %}
+</select>
+<label>Webhook URL, Telegram chat id or email address</label><input type="text" name="target" required>
+<label>Name (optional)</label><input type="text" name="label" placeholder="Team channel">
+<p><button>Add channel</button></p></form>
+<p class="muted">Discord: channel settings, Integrations, Webhooks, New Webhook, copy the URL.{% if telegram_on %} Telegram: start the bot, then send your chat id (a number).{% endif %}</p></div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ m["name"] }}{% endblock %}
+{% block body %}
+<div class="card">
+  <div class="row"><h1 style="margin:0;margin-right:auto">{{ m["name"] }}</h1>
+    {% if m["paused"] %}<span class="pill paused">paused</span>{% else %}<span class="pill {{ m['status'] }}">{{ m["status"] }}</span>{% endif %}
+    {% if m["slow"] %}<span class="pill paused">slow</span>{% endif %}</div>
+  <p class="muted">{{ m["url"] }} &middot; every {{ m["interval_s"] }} s{% if m["expect_text"] %} &middot; expects "{{ m["expect_text"] }}"{% endif %}{% if m["watch_changes"] %} &middot; change alerts at {{ m["change_pct"] }}%{% endif %}{% if m["cert_days"] is not none %} &middot; certificate valid {{ m["cert_days"] }} more days{% endif %}{% if m["public"] %} &middot; <a href="/status/{{ m['user_id'] }}">public status page</a>{% endif %}</p>
+  <div class="row">
+    <form method="post" action="/monitors/{{ m['id'] }}/check"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Check now</button></form>
+    <form method="post" action="/monitors/{{ m['id'] }}/pause"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">{{ "Resume" if m["paused"] else "Pause" }}</button></form>
+    <form method="post" action="/monitors/{{ m['id'] }}/delete" onsubmit="return confirm('Delete this monitor and its history?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Delete</button></form>
+  </div>
+</div>
+<div class="card stats">
+  {% for label, pct in uptimes.items() %}<div class="stat"><b>{% if pct is not none %}{{ "%.2f"|format(pct) }}%{% else %}-{% endif %}</b>uptime {{ label }}</div>{% endfor %}
+</div>
+<div class="card"><h2>Response time (last 100 checks)</h2>{{ chart|safe }}</div>
+<div class="card"><h2>Last 30 days</h2>{{ bars|safe }}</div>
+<div class="card"><h2>Incidents</h2>
+{% if incidents %}<table><tr><th>Started</th><th>Duration</th><th>Reason</th></tr>
+{% for i in incidents %}<tr><td>{{ i["started"]|stamp }}</td><td>{% if i["ended"] %}{{ human_duration(i["ended"] - i["started"]) }}{% else %}<b>ongoing</b> ({{ human_duration(now - i["started"]) }}){% endif %}</td><td>{{ i["reason"] }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No incidents. Nice.</p>{% endif %}</div>
+<div class="card"><h2>Alerts sent</h2>
+{% if alerts %}<table><tr><th>When</th><th>Event</th><th>Channel</th><th>Result</th></tr>
+{% for a in alerts %}<tr><td>{{ a["ts"]|stamp }}</td><td>{{ a["event"] }}</td><td>{{ a["channel_label"] }} ({{ a["kind"] }})</td><td>{% if a["ok"] %}delivered{% else %}<b>failed</b>: {{ a["detail"] }}{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No alerts yet. <a href="/channels">Set up a channel</a> to get notified.</p>{% endif %}</div>
+<div class="card"><h2>Recent checks</h2>
+<table><tr><th>Time</th><th>Result</th><th>Status</th><th>Response</th></tr>
+{% for c in recent %}<tr><td>{{ c["ts"]|stamp }}</td><td>{% if c["ok"] %}ok{% else %}<b>{{ c["error"] }}</b>{% endif %}</td><td>{{ c["status_code"] or "-" }}</td><td>{{ "%.0f"|format(c["latency_ms"]) }} ms</td></tr>{% endfor %}</table></div>
+{% endblock %}

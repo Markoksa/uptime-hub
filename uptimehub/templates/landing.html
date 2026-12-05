@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}uptime/hub: know before they do{% endblock %}
+{% block body %}
+<style>
+main{max-width:1180px}
+.mq{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 -20px;background:var(--card)}
+.mq div{display:inline-block;padding:9px 0;animation:mq 38s linear infinite}.mq span{margin:0 22px}.mq b{color:var(--acc)}.mq i{color:var(--bad);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+.hero{padding:56px 0 30px;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:end}
+.hero h1{font-size:clamp(46px,8.2vw,104px);line-height:.88;letter-spacing:-.065em;margin:0 0 22px;font-weight:900}
+.hero h1 u{text-decoration:none;background:var(--accbg);color:#0d110d;padding:0 .08em;box-decoration-break:clone}
+.hero p.lead{font-size:18px;max-width:29em;color:var(--muted);margin:0 0 26px}
+.hero p.lead b{color:var(--ink)}
+.kick{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+.hero .row a.btn{padding:14px 22px;font-size:14px}
+.term{background:#050706;color:#d7e6da;border:1px solid var(--line);border-radius:6px;font-family:var(--mono);font-size:12.5px;box-shadow:12px 12px 0 var(--accbg);overflow:hidden}
+.term .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #1e2824;align-items:center;color:#7f8c84}.term .bar i{width:9px;height:9px;border-radius:50%;background:#2a3430}.term .bar span{margin-left:auto}
+.term pre{padding:14px;height:172px;overflow:hidden;line-height:1.7;display:flex;flex-direction:column;justify-content:flex-end;margin:0}.term pre div{white-space:pre}
+.term .g{color:#9be22b}.term .r{color:#ff4d3d}.term .y{color:#ffb020}.term .d{color:#5c6a62}
+.demo{margin:52px 0 0;border:1px solid var(--line);background:var(--card);border-radius:4px}
+.demo .h{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.demo .h b{font-size:20px;letter-spacing:-.03em;margin-right:auto}
+.demo .h button{font-size:12px}
+.svc{padding:16px 20px;border-bottom:1px dashed var(--line)}.svc:last-of-type{border-bottom:0}
+.svc .m{display:flex;gap:10px;align-items:center;margin-bottom:9px;font-family:var(--mono);font-size:13px}.svc .m b{font-family:system-ui;font-size:16px;margin-right:auto}
+.strip{display:flex;gap:2px}.strip span{flex:1;height:34px;background:var(--ok);border-radius:1px;transition:background .3s,transform .15s}.strip span:hover{transform:scaleY(1.25)}
+.strip span.x{background:var(--bad)}.strip span.w{background:var(--warn)}
+.toast{position:absolute;right:16px;bottom:16px;max-width:280px;background:#0d110d;color:#e8f0ea;border:1px solid var(--bad);padding:12px 14px;font-family:var(--mono);font-size:12px;transform:translateY(130%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.toast.on{transform:none}.toast b{color:#ff4d3d}
+.demo{position:relative;overflow:hidden}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:14px}
+.bento .c{background:var(--card);border:1px solid var(--line);padding:24px;border-radius:4px;position:relative;overflow:hidden;min-height:190px}
+.c1{grid-column:span 3}.c2{grid-column:span 3}.c3{grid-column:span 2}.c4{grid-column:span 2}.c5{grid-column:span 2}
+.bento h3{font-size:22px;letter-spacing:-.03em;margin:8px 0}.bento p{margin:0;color:var(--muted);max-width:30em}
+.bento .n{font-family:var(--mono);font-size:11px;color:var(--acc);letter-spacing:.1em}
+.spark{position:absolute;right:0;bottom:0;left:0;height:70px;opacity:.9;color:var(--acc)}
+.big{font-family:var(--mono);font-size:54px;font-weight:700;letter-spacing:-.05em;line-height:1;margin-top:20px}.big small{font-size:14px;color:var(--muted)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+.cta{margin:64px 0 30px;padding:60px 28px;background:var(--accbg);color:#0d110d;border-radius:4px;text-align:left;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.cta h2{font-size:clamp(34px,5vw,64px);line-height:.95;letter-spacing:-.05em;margin:0;color:#0d110d;text-transform:none;font-family:system-ui;font-weight:900;flex:1;min-width:260px}
+main .cta a.btn{background:#0d110d;color:#c8ff4d;padding:16px 26px;font-size:15px}
+footer.f2{color:var(--muted);font-family:var(--mono);font-size:12px;padding:6px 0 30px}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:34px}.c1,.c2,.c3,.c4,.c5{grid-column:span 6}.term{box-shadow:6px 6px 0 var(--accbg)}.hero .row{flex-wrap:nowrap}.hero .row a.btn{flex:1;text-align:center;padding:14px 8px;white-space:nowrap}}
+</style>
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+<section class="hero">
+  <div>
+    <div class="kick">// self-hosted uptime monitoring</div>
+    <h1>Know <u>before</u> they do.</h1>
+    <p class="lead">Checks every minute. Pings <b>Discord, Telegram and email</b> after repeated failures, not one blip. Learns what <b>slow</b> means for each site and ignores page noise.</p>
+    <div class="row">{% if allow_signup %}<a class="btn" href="/signup">Start monitoring &rarr;</a>{% endif %}<a class="btn ghost" href="/login">Log in</a></div>
+  </div>
+  <div class="term" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>checker.log</span></div><pre id="log"></pre></div>
+</section>
+
+<section class="demo rv" id="demo">
+  <div class="h"><b id="sum">All systems operational</b><span class="muted">try it:</span><button id="brk">break checkout</button><button class="ghost" id="fix">recover</button></div>
+  <div class="svc"><div class="m"><b>Marketing site</b><span id="u0">99.98%</span><span class="muted">30d</span></div><div class="strip" data-s="0"></div></div>
+  <div class="svc"><div class="m"><b>API</b><span id="u1">99.91%</span><span class="muted">30d</span></div><div class="strip" data-s="1"></div></div>
+  <div class="svc"><div class="m"><b>Checkout</b><span id="u2">99.62%</span><span class="muted">30d</span></div><div class="strip" data-s="2"></div></div>
+  <div class="toast" id="toast"><b>Checkout is down.</b><br>Alert sent to Discord and Telegram after 2 failed checks.</div>
+</section>
+
+<section class="bento">
+  <div class="c c1 rv"><div class="n">01 / CHECKS</div><h3>Status, response time, 30-day bars.</h3><p>Every monitor gets a response chart and a daily uptime strip. Optionally require text on the page.</p>
+   <svg class="spark" viewBox="0 0 400 70" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="2" points="0,50 30,44 60,48 90,30 120,38 150,34 180,46 210,28 240,36 270,22 300,40 330,30 360,36 400,26"/></svg></div>
+  <div class="c c2 rv"><div class="n">02 / ALERTS</div><h3>Told once, with the context.</h3><p>Discord, Telegram, email. You hear after consecutive failures, and again when it recovers.</p><div class="big">2<small> failed checks, then ping</small></div></div>
+  <div class="c c3 rv"><div class="n">03 / SLOW BASELINE</div><h3>Learns your normal.</h3><p>Flags a site slower than its own baseline, not a fixed number.</p></div>
+  <div class="c c4 rv"><div class="n">04 / NOISE MASKING</div><h3>Ignores timestamps.</h3><p>Change alerts skip counters, dates and tokens. Set your own sensitivity.</p></div>
+  <div class="c c5 rv"><div class="n">05 / CERTS + STATUS PAGE</div><h3>Expiry warnings. Public page.</h3><p>Get warned before SSL expires. Share a clean status page.</p></div>
+</section>
+<div class="cta rv"><h2>Add a monitor. First check runs now.</h2><a class="btn" href="{% if allow_signup %}/signup{% else %}/login{% endif %}">Get started &rarr;</a></div>
+<footer class="f2">uptime/hub &middot; self-hosted &middot; your data stays on your server</footer>
+<script>
+(function(){
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var sites=[[],[],[]],strips=document.querySelectorAll('.strip');
+var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+for(var s=0;s<3;s++){var st=strips[s],h='';for(var i=0;i<48;i++){var c='';if(s==2&&(i==14||i==31))c='x';else if(s==1&&i==36)c='w';h+='<span class="'+c+'" title="day '+(i+1)+'"></span>';}st.innerHTML=h;}
+var down=false,toast=document.getElementById('toast'),sum=document.getElementById('sum');
+function setDown(d){down=d;var last=strips[2].lastElementChild;last.className=d?'x':'';sum.textContent=d?'Checkout is down':'All systems operational';sum.style.color=d?'var(--bad)':'';document.getElementById('u2').textContent=d?'99.31%':'99.62%';toast.classList.toggle('on',d);}
+document.getElementById('brk').onclick=function(){setDown(true)};document.getElementById('fix').onclick=function(){setDown(false)};
+var names=['www','api','checkout','docs'],log=document.getElementById('log'),lines=[];
+function tick(){var n=names[Math.floor(rnd()*4)],ms=Math.round(70+rnd()*180),bad=down&&n=='checkout';
+ lines.push('<div><span class="d">'+new Date().toTimeString().slice(0,8)+'</span> '+(bad?'<span class="r">DOWN</span>  ':'<span class="g">UP</span>    ')+n.padEnd(9)+(bad?'<span class="r">timeout</span>':ms+' ms')+'</div>');
+ if(lines.length>8)lines.shift();log.innerHTML=lines.join('');}
+for(var k=0;k<8;k++)tick();if(!reduce)setInterval(tick,1100);
+var m='';for(var r=0;r<2;r++)m+='<span><b>●</b> www operational</span><span><b>●</b> api 112 ms</span><span><i>●</i> checkout failed 2 of 2, alert sent</span><span><b>●</b> cert valid 61 days</span><span><b>●</b> status page live</span>';
+document.getElementById('mq').innerHTML=m+m;
+var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});
+document.querySelectorAll('.rv').forEach(function(el){if(reduce)el.classList.add('in');else io.observe(el)});
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: uptime-hub
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    disk:
+      name: hub-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SECURE_COOKIES
+        value: "1"
+      - key: DATABASE_PATH
+        value: /data/uptimehub.db

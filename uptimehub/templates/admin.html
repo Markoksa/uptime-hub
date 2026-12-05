@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block body %}
+<div class="card stats">
+  <div class="stat"><b>{{ stats.users }}</b>users</div><div class="stat"><b>{{ stats.monitors }}</b>monitors</div>
+  <div class="stat"><b style="color:var(--bad)">{{ stats.down }}</b>down now</div><div class="stat"><b>{{ stats.checks_24h }}</b>checks (24 h)</div>
+  <div class="stat"><b>{{ stats.alerts_failed_24h }}</b>failed alerts (24 h)</div>
+</div>
+<div class="card"><h1>Users</h1>
+<table><tr><th>Email</th><th>Role</th><th>Monitors</th><th>Joined</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u["email"] }}{% if u["disabled"] %} <span class="pill down">disabled</span>{% endif %}</td><td>{{ "admin" if u["is_admin"] else "user" }}</td><td>{{ u["monitors"] }}</td><td>{{ u["created_at"]|stamp }}</td>
+<td class="row">{% if u["id"] != user["id"] %}
+<form method="post" action="/admin/users/{{ u['id'] }}/{{ 'enable' if u['disabled'] else 'disable' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">{{ "Enable" if u["disabled"] else "Disable" }}</button></form>
+<form method="post" action="/admin/users/{{ u['id'] }}/{{ 'demote' if u['is_admin'] else 'promote' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">{{ "Remove admin" if u["is_admin"] else "Make admin" }}</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}
