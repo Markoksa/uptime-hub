@@ -1,6 +1,8 @@
 # Uptime Hub
 
-A small self-hosted website monitoring service. Sign up, add your sites, get alerts on Discord, Telegram or email, and see uptime history and response-time charts. One process, one SQLite file, no JavaScript build.
+Self-hosted website monitoring. Sign up, add your sites, get alerts on Discord, Telegram or email, and see uptime history and response-time charts. One process, one SQLite file, no JavaScript build.
+
+[![tests](https://github.com/Markoksa/uptime-hub/actions/workflows/tests.yml/badge.svg)](https://github.com/Markoksa/uptime-hub/actions/workflows/tests.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-0d1117?style=flat-square&logo=python&logoColor=7fd9bd) ![Docker](https://img.shields.io/badge/docker-ready-0d1117?style=flat-square&logo=docker&logoColor=7fd9bd) ![MIT license](https://img.shields.io/badge/license-MIT-0d1117?style=flat-square)
 
 ![dashboard](docs/dashboard.png)
 
